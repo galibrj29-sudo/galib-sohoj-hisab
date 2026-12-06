@@ -6,13 +6,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galib সহজ হিসাব</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;padding:18px;color:#222}
-header{background:#126b50;color:white;padding:22px;border-radius:14px}
-h2{margin-top:0}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:white;padding:20px 12px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #ddd}
-.card b{display:block;font-size:23px;color:#126b50;margin-top:8px}
-button{background:#126b50;color:white;border:0;padding:13px;border-radius:9px;width:100%;font-size:16px;margin-top:15px}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f1f4f7;margin:0;color:#222}
+header{background:#126b50;color:white;padding:20px;text-align:center}
+main{padding:15px;max-width:850px;margin:auto}
+h2{margin-top:5px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:white;padding:17px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #ddd}
+.card b{display:block;font-size:22px;color:#126b50;margin-top:8px}
+button{background:#126b50;color:white;border:0;padding:13px;border-radius:8px;font-size:16px;margin:5px 0;cursor:pointer}
+button.secondary{background:#52616b}
+button.red{background:#b83232}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
+.menu button{width:100%}
+.panel{background:white;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 7px #ddd}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #bbb;border-radius:7px;font-size:16px}
+label{font-weight:bold}
+.hidden{display:none}
+.item{border-bottom:1px solid #ddd;padding:12px 0}
+.item button{font-size:13px;padding:8px}
+.small{font-size:13px;color:#666}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}}
+@media print{
+body *{visibility:hidden}
+#printArea,#printArea *{visibility:visible}
+#printArea{position:absolute;left:0;top:0;width:100%;padding:20px}
+}
 </style>
 </head>
 <body>
@@ -20,16 +39,177 @@ button{background:#126b50;color:white;border:0;padding:13px;border-radius:9px;wi
 <h2>Galib সহজ হিসাব</h2>
 <p>আপনার ব্যবসার হিসাব রাখুন সহজে</p>
 </header>
-<h3>আজকের হিসাব</h3>
+<main>
+<section id="home">
+<h2>আজকের হিসাব</h2>
 <div class="cards">
-<div class="card">মোট বিক্রি<b>৳ ০</b></div>
-<div class="card">মোট কেনা<b>৳ ০</b></div>
-<div class="card">মোট আয়<b>৳ ০</b></div>
-<div class="card">মোট খরচ<b>৳ ০</b></div>
+<div class="card">মোট বিক্রি<b id="salesTotal">৳ ০</b></div>
+<div class="card">মোট কেনা<b id="buyTotal">৳ ০</b></div>
+<div class="card">মোট আয়<b id="incomeTotal">৳ ০</b></div>
+<div class="card">মোট খরচ<b id="expenseTotal">৳ ০</b></div>
 </div>
-<button>নতুন বিক্রি যোগ করুন</button>
-<button>নতুন কেনা যোগ করুন</button>
-<button>আয় ও খরচ</button>
-<button>লাভ-ক্ষতির হিসাব</button>
+<div class="panel">
+<h3>প্রধান মেনু</h3>
+<div class="menu">
+<button onclick="show('sale')">নতুন বিক্রি</button>
+<button onclick="show('buy')">নতুন কেনা</button>
+<button onclick="show('customer')">কাস্টমার যোগ</button>
+<button onclick="show('income')">আয় যোগ</button>
+<button onclick="show('expense')">খরচ যোগ</button>
+<button onclick="show('history')">রসিদ ও হিসাব</button>
+<button onclick="show('customers')">কাস্টমার তালিকা</button>
+<button onclick="show('report')">লাভ-ক্ষতি</button>
+</div>
+</div>
+</section>
+
+<section id="sale" class="panel hidden">
+<h3>নতুন বিক্রি</h3>
+<label>কাস্টমার নির্বাচন</label>
+<select id="saleCustomer"></select>
+<label>পণ্যের নাম</label><input id="saleProduct" placeholder="পণ্যের নাম">
+<label>পরিমাণ</label><input id="saleQty" type="number" value="1">
+<label>দাম (টাকা)</label><input id="salePrice" type="number" placeholder="দাম">
+<label>তারিখ</label><input id="saleDate" type="date">
+<button onclick="addSale()">বিক্রি সংরক্ষণ ও রসিদ তৈরি</button>
+<button class="secondary" onclick="show('home')">ফিরে যান</button>
+</section>
+
+<section id="buy" class="panel hidden">
+<h3>নতুন কেনা</h3>
+<label>পণ্যের নাম</label><input id="buyProduct">
+<label>পরিমাণ</label><input id="buyQty" type="number" value="1">
+<label>মোট দাম</label><input id="buyPrice" type="number">
+<label>তারিখ</label><input id="buyDate" type="date">
+<button onclick="addRecord('buys','buyProduct','buyQty','buyPrice','buyDate')">কেনা সংরক্ষণ</button>
+<button class="secondary" onclick="show('home')">ফিরে যান</button>
+</section>
+
+<section id="customer" class="panel hidden">
+<h3>কাস্টমার যোগ করুন</h3>
+<label>নাম</label><input id="custName" placeholder="কাস্টমারের নাম">
+<label>মোবাইল নম্বর</label><input id="custPhone" placeholder="01XXXXXXXXX">
+<label>ঠিকানা</label><textarea id="custAddress" placeholder="সম্পূর্ণ ঠিকানা"></textarea>
+<button onclick="addCustomer()">কাস্টমার সংরক্ষণ</button>
+<button class="secondary" onclick="show('home')">ফিরে যান</button>
+</section>
+
+<section id="income" class="panel hidden">
+<h3>নতুন আয়</h3>
+<label>আয়ের বিবরণ</label><input id="incomeName">
+<label>টাকার পরিমাণ</label><input id="incomeAmount" type="number">
+<label>তারিখ</label><input id="incomeDate" type="date">
+<button onclick="addRecord('incomes','incomeName',null,'incomeAmount','incomeDate')">আয় সংরক্ষণ</button>
+<button class="secondary" onclick="show('home')">ফিরে যান</button>
+</section>
+
+<section id="expense" class="panel hidden">
+<h3>নতুন খরচ</h3>
+<label>খরচের বিবরণ</label><input id="expenseName">
+<label>টাকার পরিমাণ</label><input id="expenseAmount" type="number">
+<label>তারিখ</label><input id="expenseDate" type="date">
+<button onclick="addRecord('expenses','expenseName',null,'expenseAmount','expenseDate')">খরচ সংরক্ষণ</button>
+<button class="secondary" onclick="show('home')">ফিরে যান</button>
+</section>
+
+<section id="history" class="panel hidden">
+<h3>বিক্রির রসিদ</h3>
+<div id="historyList"></div>
+<button class="secondary" onclick="show('home')">ফিরে যান</button>
+</section>
+
+<section id="customers" class="panel hidden">
+<h3>কাস্টমার তালিকা</h3>
+<div id="customerList"></div>
+<button class="secondary" onclick="show('home')">ফিরে যান</button>
+</section>
+
+<section id="report" class="panel hidden">
+<h3>লাভ-ক্ষতির হিসাব</h3>
+<p>মোট বিক্রি: <b id="rSales"></b></p>
+<p>মোট কেনা: <b id="rBuys"></b></p>
+<p>মোট আয়: <b id="rIncome"></b></p>
+<p>মোট খরচ: <b id="rExpense"></b></p>
+<h3>আনুমানিক লাভ / ক্ষতি: <span id="profit"></span></h3>
+<button class="secondary" onclick="show('home')">ফিরে যান</button>
+</section>
+
+<section id="receipt" class="panel hidden">
+<div id="printArea"></div>
+<button onclick="window.print()">রসিদ প্রিন্ট করুন</button>
+<button onclick="show('history')">রসিদ তালিকা</button>
+<button class="secondary" onclick="show('home')">হোম</button>
+</section>
+</main>
+
+<script>
+let data=JSON.parse(localStorage.getItem('galibHisab')||'{"sales":[],"buys":[],"incomes":[],"expenses":[],"customers":[]}');
+let currentReceipt=null;
+function save(){localStorage.setItem('galibHisab',JSON.stringify(data));refresh()}
+function money(n){return '৳ '+Number(n||0).toLocaleString('bn-BD')}
+function sum(arr){return arr.reduce((s,x)=>s+Number(x.total||0),0)}
+function show(id){
+document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+refresh();
+}
+function refresh(){
+salesTotal.textContent=money(sum(data.sales));
+buyTotal.textContent=money(sum(data.buys));
+incomeTotal.textContent=money(sum(data.incomes));
+expenseTotal.textContent=money(sum(data.expenses));
+saleCustomer.innerHTML='<option value="">সাধারণ কাস্টমার</option>'+data.customers.map((c,i)=>`<option value="${i}">${c.name} - ${c.phone}</option>`).join('');
+historyList.innerHTML=data.sales.map((s,i)=>`<div class="item">${s.product} — ${money(s.total)}<br>${s.customer}<br><button onclick="openReceipt(${i})">রসিদ দেখুন</button></div>`).join('')||'এখনো কোনো বিক্রি নেই';
+customerList.innerHTML=data.customers.map((c,i)=>`<div class="item"><b>${c.name}</b><br>মোবাইল: ${c.phone}<br>ঠিকানা: ${c.address}<br><button onclick="messageCustomer(${i})">মেসেজ পাঠান</button> <button class="secondary" onclick="editCustomer(${i})">সম্পাদনা</button></div>`).join('')||'কাস্টমার নেই';
+rSales.textContent=money(sum(data.sales));
+rBuys.textContent=money(sum(data.buys));
+rIncome.textContent=money(sum(data.incomes));
+rExpense.textContent=money(sum(data.expenses));
+profit.textContent=money(sum(data.sales)-sum(data.buys)+sum(data.incomes)-sum(data.expenses));
+}
+function addCustomer(){
+let name=custName.value.trim(),phone=custPhone.value.trim(),address=custAddress.value.trim();
+if(!name||!phone){alert('নাম ও মোবাইল নম্বর দিন');return}
+data.customers.push({name,phone,address});save();
+custName.value=custPhone.value=custAddress.value='';alert('কাস্টমার সংরক্ষণ হয়েছে');show('customers');
+}
+function addSale(){
+let qty=Number(saleQty.value),price=Number(salePrice.value);
+if(!saleProduct.value.trim()||qty<=0||price<=0){alert('পণ্যের নাম, পরিমাণ ও দাম দিন');return}
+let c=data.customers[saleCustomer.value];
+let s={product:saleProduct.value,qty,price,total:qty*price,date:saleDate.value||new Date().toISOString().slice(0,10),customer:c?c.name:'সাধারণ কাস্টমার',phone:c?c.phone:'',address:c?c.address:''};
+data.sales.push(s);save();currentReceipt=s;showReceipt(s);
+}
+function showReceipt(s){
+show('receipt');
+printArea.innerHTML=`<div style="text-align:center"><h2>Galib সহজ হিসাব</h2><p>বিক্রয় রসিদ</p></div><hr>
+<p>তারিখ: ${s.date}</p><p>কাস্টমার: ${s.customer}</p><p>মোবাইল: ${s.phone||'-'}</p><p>ঠিকানা: ${s.address||'-'}</p><hr>
+<p>পণ্য: ${s.product}</p><p>পরিমাণ: ${s.qty}</p><p>দাম: ${money(s.price)}</p><h3>মোট: ${money(s.total)}</h3><hr><p style="text-align:center">ধন্যবাদ, আবার আসবেন।</p>`;
+}
+function openReceipt(i){currentReceipt=data.sales[i];showReceipt(currentReceipt)}
+function addRecord(type,nameId,qtyId,amountId,dateId){
+let amount=Number(document.getElementById(amountId).value);
+let name=document.getElementById(nameId).value.trim();
+if(!name||amount<=0){alert('বিবরণ ও টাকার পরিমাণ দিন');return}
+let qty=qtyId?Number(document.getElementById(qtyId).value):1;
+data[type].push({product:name,qty,total:amount,date:document.getElementById(dateId).value||new Date().toISOString().slice(0,10)});
+save();alert('হিসাব সংরক্ষণ হয়েছে');show('home');
+}
+function messageCustomer(i){
+let c=data.customers[i];
+let msg=encodeURIComponent('আসসালামু আলাইকুম '+c.name+', Galib সহজ হিসাব থেকে আপনাকে মেসেজ পাঠানো হলো।');
+let phone=c.phone.replace(/\D/g,'');
+if(phone.startsWith('0'))phone='88'+phone;
+window.open('https://wa.me/'+phone+'?text='+msg,'_blank');
+}
+function editCustomer(i){
+let c=data.customers[i];
+let n=prompt('নাম',c.name);if(n===null)return;
+let p=prompt('মোবাইল নম্বর',c.phone);if(p===null)return;
+let a=prompt('ঠিকানা',c.address);if(a===null)return;
+data.customers[i]={name:n,phone:p,address:a};save();
+}
+refresh();
+</script>
 </body>
 </html>
